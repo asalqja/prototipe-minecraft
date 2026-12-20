@@ -62,6 +62,21 @@ body,
   opacity: 1;
 }
 
+/* Kilat merah saat terkena damage jatuh di mode Survival */
+#hurt-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.1), rgba(185, 28, 28, 0.55));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+  z-index: 26;
+}
+
+#hurt-overlay.active {
+  opacity: 1;
+}
+
 /* Crosshair tipis di tengah layar */
 #crosshair {
   position: absolute;
@@ -314,6 +329,12 @@ body,
   cursor: default;
 }
 
+.hud-btn.survival {
+  background: rgba(180, 83, 9, 0.82);
+  border-color: rgba(253, 186, 116, 0.9);
+  color: #fff;
+}
+
 /* Kontrol sentuh virtual (mobile / toggle Sentuh) */
 #touch-controls {
   position: absolute;
@@ -466,6 +487,25 @@ body,
 
 #blueprint-banner.active {
   display: block;
+}
+
+/* Bar darah mode Survival */
+#health-bar {
+  display: none;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 32, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 13px;
+}
+
+#health-bar.visible {
+  display: flex;
+}
+
+.heart.empty {
+  opacity: 0.45;
 }
 
 #hotbar-row {
@@ -643,6 +683,221 @@ body,
 .coop-actions .hud-btn {
   flex: 1 1 0;
   text-align: center;
+}
+
+/* Modal Meja Crafting 3x3 */
+#crafting-modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 12, 20, 0.58);
+  backdrop-filter: blur(4px);
+  z-index: 34;
+  pointer-events: auto;
+  padding: 14px;
+}
+
+#crafting-modal.open {
+  display: flex;
+}
+
+#crafting-card {
+  width: min(640px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: rgba(17, 24, 39, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  padding: 16px;
+  color: #fff;
+}
+
+#crafting-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.craft-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#crafting-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#craft-mode-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: #e0f2fe;
+}
+
+#crafting-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#craft-body {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+#craft-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#craft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.craft-cell {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.craft-cell:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.craft-cell-icon {
+  width: 34px;
+  height: 34px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.craft-arrow {
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+#craft-result {
+  width: 82px;
+  min-height: 82px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 2px solid rgba(134, 239, 172, 0.55);
+  background: rgba(20, 83, 45, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.craft-res-icon {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+.craft-res-qty {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.craft-empty {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.craft-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.craft-actions .hud-btn {
+  flex: 1 1 0;
+}
+
+.craft-subhead {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 6px;
+}
+
+#craft-recipes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.recipe-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.recipe-card:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(134, 239, 172, 0.65);
+}
+
+.recipe-icon {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  flex: 0 0 auto;
+}
+
+.recipe-name {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  #craft-body {
+    grid-template-columns: 1fr;
+  }
 }
 
 #inventory-header {
@@ -840,6 +1095,26 @@ body,
   pointer-events: none;
 }
 
+.slot-count {
+  display: none;
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+
+.slot-count.visible {
+  display: block;
+}
+
+.slot-count.zero {
+  color: #fca5a5;
+}
+
 .slot-icon {
   width: 36px;
   height: 36px;
@@ -867,7 +1142,27 @@ body,
     height: 40px;
     flex: 0 0 auto;
   }
-  .slot-icon {
+  .slot-count {
+  display: none;
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+
+.slot-count.visible {
+  display: block;
+}
+
+.slot-count.zero {
+  color: #fca5a5;
+}
+
+.slot-icon {
     width: 28px;
     height: 28px;
   }
@@ -956,7 +1251,27 @@ body,
     width: 34px;
     height: 34px;
   }
-  .slot-icon {
+  .slot-count {
+  display: none;
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
+}
+
+.slot-count.visible {
+  display: block;
+}
+
+.slot-count.zero {
+  color: #fca5a5;
+}
+
+.slot-icon {
     width: 24px;
     height: 24px;
   }

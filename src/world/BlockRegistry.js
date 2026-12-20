@@ -17,6 +17,11 @@ export const BLOCK_IDS = Object.freeze({
   WATER: 15,
   OBSIDIAN: 16,
   PORTAL: 17,
+  CRAFTING_TABLE: 18,
+  TNT: 19,
+  DOOR_CLOSED: 20,
+  DOOR_OPEN: 21,
+  TORCH: 22,
 });
 
 export const DEFAULT_HOTBAR_BLOCKS = [
@@ -53,14 +58,18 @@ export const ALL_CREATIVE_BLOCKS = [
   BLOCK_IDS.WATER,
   BLOCK_IDS.OBSIDIAN,
   BLOCK_IDS.PORTAL,
+  BLOCK_IDS.CRAFTING_TABLE,
+  BLOCK_IDS.TNT,
+  BLOCK_IDS.DOOR_CLOSED,
+  BLOCK_IDS.TORCH,
 ];
 
 /**
  * Indeks tile pada TextureAtlas (32 kolom x 1 baris = 512x16 px):
- * 0: grass_top    4: wood_top     8: cobblestone  12: lamp           16: water
- * 1: grass_side   5: wood_side    9: brick        13: snow           17: obsidian
- * 2: dirt         6: glass       10: sand         14: bookshelf_side 18: portal
- * 3: stone        7: planks      11: leaves       15: gold
+ * 0: grass_top    4: wood_top     8: cobblestone  12: lamp           16: water       20: crafting_side  24: door_open
+ * 1: grass_side   5: wood_side    9: brick        13: snow           17: obsidian    21: tnt_side       25: torch
+ * 2: dirt         6: glass       10: sand         14: bookshelf_side 18: portal      22: tnt_top
+ * 3: stone        7: planks      11: leaves       15: gold           19: crafting_top 23: door_closed
  */
 export const BLOCKS = Object.freeze({
   [BLOCK_IDS.AIR]: {
@@ -72,6 +81,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0,
     particleColor: '#ffffff',
     tiles: null,
@@ -85,6 +95,8 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
+    dropId: BLOCK_IDS.DIRT,
     breakTime: 0.45,
     particleColor: '#5ea83a',
     tiles: { top: 0, side: 1, bottom: 2 },
@@ -98,6 +110,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.40,
     particleColor: '#8b5e3c',
     tiles: { top: 2, side: 2, bottom: 2 },
@@ -111,6 +124,8 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
+    dropId: BLOCK_IDS.COBBLESTONE,
     breakTime: 1.00,
     particleColor: '#83878c',
     tiles: { top: 3, side: 3, bottom: 3 },
@@ -124,6 +139,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.75,
     particleColor: '#6c4729',
     tiles: { top: 4, side: 5, bottom: 4 },
@@ -137,6 +153,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.30,
     particleColor: '#c9efff',
     tiles: { top: 6, side: 6, bottom: 6 },
@@ -150,6 +167,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.65,
     particleColor: '#c2975d',
     tiles: { top: 7, side: 7, bottom: 7 },
@@ -163,6 +181,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 1.10,
     particleColor: '#787b80',
     tiles: { top: 8, side: 8, bottom: 8 },
@@ -176,6 +195,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.95,
     particleColor: '#a64d3b',
     tiles: { top: 9, side: 9, bottom: 9 },
@@ -189,6 +209,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.35,
     particleColor: '#e2d29b',
     tiles: { top: 10, side: 10, bottom: 10 },
@@ -202,6 +223,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.25,
     particleColor: '#3d7d2a',
     tiles: { top: 11, side: 11, bottom: 11 },
@@ -215,6 +237,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: true,
     portal: false,
+    interactive: false,
     breakTime: 0.45,
     particleColor: '#ffd97a',
     tiles: { top: 12, side: 12, bottom: 12 },
@@ -228,6 +251,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.25,
     particleColor: '#eef7ff',
     tiles: { top: 13, side: 13, bottom: 13 },
@@ -241,6 +265,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0.65,
     particleColor: '#b3834a',
     tiles: { top: 7, side: 14, bottom: 7 },
@@ -254,6 +279,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 1.20,
     particleColor: '#f5c542',
     tiles: { top: 15, side: 15, bottom: 15 },
@@ -267,6 +293,7 @@ export const BLOCKS = Object.freeze({
     liquid: true,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 0,
     particleColor: '#3aa0e8',
     tiles: { top: 16, side: 16, bottom: 16 },
@@ -280,6 +307,7 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: false,
     portal: false,
+    interactive: false,
     breakTime: 1.50,
     particleColor: '#3b2454',
     tiles: { top: 17, side: 17, bottom: 17 },
@@ -293,14 +321,91 @@ export const BLOCKS = Object.freeze({
     liquid: false,
     emissive: true,
     portal: true,
+    interactive: false,
     breakTime: 0.40,
     particleColor: '#c084fc',
     tiles: { top: 18, side: 18, bottom: 18 },
+  },
+  [BLOCK_IDS.CRAFTING_TABLE]: {
+    id: BLOCK_IDS.CRAFTING_TABLE,
+    key: 'crafting_table',
+    name: 'Meja Crafting',
+    solid: true,
+    transparent: false,
+    liquid: false,
+    emissive: false,
+    portal: false,
+    interactive: true,
+    breakTime: 0.70,
+    particleColor: '#a67642',
+    tiles: { top: 19, side: 20, bottom: 7 },
+  },
+  [BLOCK_IDS.TNT]: {
+    id: BLOCK_IDS.TNT,
+    key: 'tnt',
+    name: 'TNT',
+    solid: true,
+    transparent: false,
+    liquid: false,
+    emissive: false,
+    portal: false,
+    interactive: true,
+    breakTime: 0.25,
+    particleColor: '#dc2626',
+    tiles: { top: 22, side: 21, bottom: 22 },
+  },
+  [BLOCK_IDS.DOOR_CLOSED]: {
+    id: BLOCK_IDS.DOOR_CLOSED,
+    key: 'door',
+    name: 'Pintu Kayu',
+    solid: true,
+    transparent: false,
+    liquid: false,
+    emissive: false,
+    portal: false,
+    interactive: true,
+    breakTime: 0.60,
+    particleColor: '#8f5e32',
+    tiles: { top: 7, side: 23, bottom: 7 },
+  },
+  [BLOCK_IDS.DOOR_OPEN]: {
+    id: BLOCK_IDS.DOOR_OPEN,
+    key: 'door_open',
+    name: 'Pintu Terbuka',
+    solid: false,
+    transparent: true,
+    liquid: false,
+    emissive: false,
+    portal: false,
+    interactive: true,
+    dropId: BLOCK_IDS.DOOR_CLOSED,
+    breakTime: 0.60,
+    particleColor: '#8f5e32',
+    tiles: { top: 7, side: 24, bottom: 7 },
+  },
+  [BLOCK_IDS.TORCH]: {
+    id: BLOCK_IDS.TORCH,
+    key: 'torch',
+    name: 'Obor',
+    solid: false,
+    transparent: true,
+    liquid: false,
+    emissive: true,
+    portal: false,
+    interactive: false,
+    breakTime: 0.15,
+    particleColor: '#fbbf24',
+    tiles: { top: 25, side: 25, bottom: 25 },
   },
 });
 
 export function getBlockDef(id) {
   return BLOCKS[id] || BLOCKS[BLOCK_IDS.AIR];
+}
+
+export function getDropId(id) {
+  const def = getBlockDef(id);
+  return def.dropId !== undefined ? def.dropId : def.id;
 }
 
 export function isSolid(id) {
@@ -321,4 +426,8 @@ export function isEmissive(id) {
 
 export function isPortal(id) {
   return Boolean(getBlockDef(id).portal);
+}
+
+export function isInteractive(id) {
+  return Boolean(getBlockDef(id).interactive);
 }

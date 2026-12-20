@@ -328,4 +328,60 @@ export class SoundManager {
       // Abaikan error Web Audio
     }
   }
+
+  playCraft() {
+    if (!this._ready()) return;
+    try {
+      this._playTone({ type: 'triangle', startFreq: 480, endFreq: 640, duration: 0.09, gain: 0.085 });
+      setTimeout(() => {
+        if (!this._ready()) return;
+        this._playTone({ type: 'triangle', startFreq: 660, endFreq: 880, duration: 0.12, gain: 0.08 });
+      }, 75);
+    } catch {
+      // Abaikan error Web Audio
+    }
+  }
+
+  playFuse() {
+    if (!this._ready()) return;
+    try {
+      this._playNoiseBurst({ freq: 2600, q: 1.5, filterType: 'highpass', duration: 0.45, gain: 0.06 });
+    } catch {
+      // Abaikan error Web Audio
+    }
+  }
+
+  playExplosion() {
+    if (!this._ready()) return;
+    try {
+      this._playTone({ type: 'sawtooth', startFreq: 120, endFreq: 32, duration: 0.45, gain: 0.16 });
+      this._playNoiseBurst({ freq: 280, q: 0.7, filterType: 'lowpass', duration: 0.5, gain: 0.18 });
+    } catch {
+      // Abaikan error Web Audio
+    }
+  }
+
+  playDoor(opening = true) {
+    if (!this._ready()) return;
+    try {
+      this._playTone({
+        type: 'triangle',
+        startFreq: opening ? 190 : 270,
+        endFreq: opening ? 280 : 155,
+        duration: 0.095,
+        gain: 0.09,
+      });
+    } catch {
+      // Abaikan error Web Audio
+    }
+  }
+
+  playHurt() {
+    if (!this._ready()) return;
+    try {
+      this._playTone({ type: 'square', startFreq: 160, endFreq: 75, duration: 0.14, gain: 0.085 });
+    } catch {
+      // Abaikan error Web Audio
+    }
+  }
 }

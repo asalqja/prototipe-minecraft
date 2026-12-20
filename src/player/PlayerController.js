@@ -44,6 +44,7 @@ export class PlayerController {
     this.yaw = 0.65;
     this.pitch = -0.35;
     this.onGround = false;
+    this.fallPeakY = this.position.y;
     this.isFlying = false;
     this.inWater = false;
     this.eyesUnderwater = false;
@@ -131,6 +132,8 @@ export class PlayerController {
         }
       } else if (e.code === 'KeyF' && !e.repeat) {
         this.toggleFlying();
+      } else if (e.code === 'KeyC' && !e.repeat) {
+        if (this.callbacks.onOpenCrafting) this.callbacks.onOpenCrafting();
       } else if (e.code === 'KeyM' && !e.repeat) {
         if (this.callbacks.onToggleMinimap) this.callbacks.onToggleMinimap();
       } else if (e.code === 'KeyR' && !e.repeat) {
@@ -258,6 +261,10 @@ export class PlayerController {
 
   isHoldingBreak() {
     return !this.inputPaused && (this.isMiningHeld || this.virtualBreak);
+  }
+
+  isShiftHeld() {
+    return this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
   }
 
   setInputPaused(paused) {
@@ -544,6 +551,7 @@ export class PlayerController {
     const minZ = Math.floor(this.position.z - PLAYER_HALF_WIDTH);
     const maxZ = Math.floor(this.position.z + PLAYER_HALF_WIDTH - 1e-4);
 
+    const wasOnGround = this.onGround;
     if (this.velocity.y <= 0) {
       const footMinY = Math.floor(nextY);
       const footMaxY = Math.floor(this.position.y);
@@ -563,9 +571,21 @@ export class PlayerController {
         this.position.y = landedY;
         this.velocity.y = 0;
         this.onGround = true;
+        if (!wasOnGround && !this.isFlying && !this.inWater) {
+          const drop = this.fallPeakY - this.position.y;
+          if (drop > 4.2 && this.callbacks.onFallLand) {
+            this.callbacks.onFallLand(drop);
+          }
+        }
+        this.fallPeakY = this.position.y;
       } else {
         this.position.y = nextY;
         this.onGround = false;
+        if (this.isFlying || this.inWater) {
+          this.fallPeakY = this.position.y;
+        } else if (this.position.y > this.fallPeakY) {
+          this.fallPeakY = this.position.y;
+        }
       }
     } else {
       const headY = Math.floor(nextY + PLAYER_HEIGHT - 1e-3);
@@ -584,6 +604,7 @@ export class PlayerController {
         this.position.y = nextY;
       }
       this.onGround = false;
+      if (this.position.y > this.fallPeakY) this.fallPeakY = this.position.y;
     }
 
     // Respawn aman jika jatuh keluar batas bawah

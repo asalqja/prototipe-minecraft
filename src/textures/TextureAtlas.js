@@ -516,6 +516,163 @@ function drawPortal(ctx) {
   }
 }
 
+function drawCraftingTop(ctx) {
+  // Bingkai meja kayu hangat
+  ctx.fillStyle = '#6f4b27';
+  ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
+  ctx.fillStyle = '#b98850';
+  ctx.fillRect(1, 1, TILE_SIZE - 2, TILE_SIZE - 2);
+
+  // Grid 3x3 cekung khas Crafting Table
+  const cellCoords = [2, 6, 10];
+  for (const cy of cellCoords) {
+    for (const cx of cellCoords) {
+      ctx.fillStyle = '#5c3c1e';
+      ctx.fillRect(cx, cy, 4, 4);
+      ctx.fillStyle = '#c89b62';
+      ctx.fillRect(cx + 1, cy + 1, 2, 2);
+    }
+  }
+  // Garis tepi grid gelap di sisi kanan & bawah
+  ctx.fillStyle = '#4a2f16';
+  ctx.fillRect(14, 2, 1, 13);
+  ctx.fillRect(2, 14, 13, 1);
+}
+
+function drawCraftingSide(ctx) {
+  drawPlanks(ctx);
+  // Lis gelap atas
+  ctx.fillStyle = '#5e3f1f';
+  ctx.fillRect(0, 0, TILE_SIZE, 2);
+  ctx.fillStyle = '#9e6f3d';
+  ctx.fillRect(0, 2, TILE_SIZE, 1);
+
+  // Perkakas gergaji (kiri)
+  ctx.fillStyle = '#9aa0a6';
+  ctx.fillRect(3, 6, 2, 6);
+  ctx.fillStyle = '#6d4b26';
+  ctx.fillRect(2, 5, 4, 2);
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillRect(3, 7, 1, 4);
+
+  // Palu (kanan)
+  ctx.fillStyle = '#6d4b26';
+  ctx.fillRect(10, 7, 2, 6);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(8, 5, 6, 2);
+  ctx.fillStyle = '#94a3b8';
+  ctx.fillRect(9, 5, 4, 1);
+}
+
+function drawTNTSide(ctx) {
+  // Batang dinamit merah vertikal
+  for (let x = 0; x < TILE_SIZE; x++) {
+    const col = x % 4 === 0 ? '#991b1b' : x % 2 === 0 ? '#dc2626' : '#ef4444';
+    ctx.fillStyle = col;
+    ctx.fillRect(x, 0, 1, TILE_SIZE);
+  }
+  // Pita putih di tengah
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 5, TILE_SIZE, 6);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(0, 5, TILE_SIZE, 1);
+  ctx.fillRect(0, 10, TILE_SIZE, 1);
+
+  // Huruf piksel "TNT" hitam tegas
+  ctx.fillStyle = '#0f172a';
+  // T
+  ctx.fillRect(2, 6, 3, 1);
+  ctx.fillRect(3, 7, 1, 3);
+  // N
+  ctx.fillRect(6, 6, 1, 4);
+  ctx.fillRect(7, 7, 1, 1);
+  ctx.fillRect(8, 8, 1, 1);
+  ctx.fillRect(9, 6, 1, 4);
+  // T
+  ctx.fillRect(11, 6, 3, 1);
+  ctx.fillRect(12, 7, 1, 3);
+}
+
+function drawTNTTop(ctx) {
+  ctx.fillStyle = '#991b1b';
+  ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
+  const centers = [
+    [2, 2], [6, 2], [10, 2],
+    [2, 6], [6, 6], [10, 6],
+    [2, 10], [6, 10], [10, 10],
+  ];
+  for (const [cx, cy] of centers) {
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(cx, cy, 3, 3);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(cx + 1, cy + 1, 1, 1);
+  }
+}
+
+function drawDoorClosed(ctx) {
+  // Pintu papan ek
+  ctx.fillStyle = '#5c3c1e';
+  ctx.fillRect(0, 0, TILE_SIZE, TILE_SIZE);
+  ctx.fillStyle = '#9c6c3b';
+  ctx.fillRect(1, 1, TILE_SIZE - 2, TILE_SIZE - 2);
+
+  // Garis panel vertikal
+  ctx.fillStyle = '#7a5128';
+  ctx.fillRect(5, 1, 1, 14);
+  ctx.fillRect(10, 1, 1, 14);
+
+  // Jendela kaca 2x2 di bagian atas
+  ctx.fillStyle = '#bae6fd';
+  ctx.fillRect(3, 2, 4, 4);
+  ctx.fillRect(9, 2, 4, 4);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(3, 2, 1, 1);
+  ctx.fillRect(9, 2, 1, 1);
+
+  // Panel bawah cekung
+  ctx.fillStyle = '#7a5128';
+  ctx.fillRect(3, 9, 10, 4);
+  ctx.fillStyle = '#a87846';
+  ctx.fillRect(4, 10, 8, 2);
+
+  // Gagang pintu kuningan
+  ctx.fillStyle = '#facc15';
+  ctx.fillRect(12, 7, 2, 2);
+}
+
+function drawDoorOpen(ctx) {
+  ctx.clearRect(0, 0, TILE_SIZE, TILE_SIZE);
+  // Kusen pintu kayu tipis (tengah transparan agar bisa melihat & lewat)
+  ctx.fillStyle = '#5c3c1e';
+  ctx.fillRect(0, 0, 2, TILE_SIZE);
+  ctx.fillRect(TILE_SIZE - 2, 0, 2, TILE_SIZE);
+  ctx.fillRect(0, 0, TILE_SIZE, 2);
+
+  // Daun pintu terbuka sedikit di sisi kiri
+  ctx.fillStyle = 'rgba(156, 108, 59, 0.85)';
+  ctx.fillRect(2, 2, 3, TILE_SIZE - 2);
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.9)';
+  ctx.fillRect(4, 7, 1, 2);
+}
+
+function drawTorch(ctx) {
+  ctx.clearRect(0, 0, TILE_SIZE, TILE_SIZE);
+  // Batang kayu obor di tengah bawah
+  ctx.fillStyle = '#6f4b27';
+  ctx.fillRect(7, 7, 2, 9);
+  ctx.fillStyle = '#9c6c3b';
+  ctx.fillRect(7, 7, 1, 8);
+
+  // Api obor berpendar kuning-oranye
+  ctx.fillStyle = 'rgba(249, 115, 22, 0.9)';
+  ctx.fillRect(6, 4, 4, 4);
+  ctx.fillStyle = 'rgba(250, 204, 21, 0.98)';
+  ctx.fillRect(7, 3, 2, 4);
+  ctx.fillStyle = '#fef9c3';
+  ctx.fillRect(7, 5, 2, 2);
+  ctx.fillRect(7, 2, 1, 1);
+}
+
 // Cache tile canvas untuk atlas & icon hotbar
 let tileCanvases = null;
 let cachedAtlasTexture = null;
@@ -543,6 +700,13 @@ function ensureTiles() {
     drawWater,         // 16
     drawObsidian,      // 17
     drawPortal,        // 18
+    drawCraftingTop,   // 19
+    drawCraftingSide,  // 20
+    drawTNTSide,       // 21
+    drawTNTTop,        // 22
+    drawDoorClosed,    // 23
+    drawDoorOpen,      // 24
+    drawTorch,         // 25
   ];
 
   tileCanvases = builders.map((draw) => {

@@ -1,9 +1,11 @@
 import {
+  BLOCK_IDS,
   DEFAULT_HOTBAR_BLOCKS,
   ALL_CREATIVE_BLOCKS,
   getBlockDef,
 } from '../world/BlockRegistry.js';
 import { BLUEPRINTS } from '../world/Blueprints.js';
+import { CRAFTING_RECIPES, matchCraftingGrid } from '../world/CraftingRecipes.js';
 import { createBlockIconDataURL } from '../textures/TextureAtlas.js';
 
 function getSlotKeyLabel(index) {
@@ -38,17 +40,28 @@ export class HUD {
     this.onDisconnectCoop = callbacks.onDisconnectCoop;
     this.onOpenSecondTab = callbacks.onOpenSecondTab;
     this.onToggleFullscreen = callbacks.onToggleFullscreen;
+    this.onToggleMode = callbacks.onToggleMode;
+    this.onToggleCrafting = callbacks.onToggleCrafting;
+    this.onCraftRecipe = callbacks.onCraftRecipe;
 
     this.hotbarBlocks = [...DEFAULT_HOTBAR_BLOCKS];
     this.selectedIndex = 0;
     this.slotButtons = [];
     this.slotIcons = [];
+    this.slotCounts = [];
+    this.gameMode = 'creative';
+    this.health = 10;
+    this.survivalBag = {};
+    this.craftGrid = new Array(9).fill(0);
+    this.activeRecipe = null;
     this.resetConfirming = false;
     this.resetTimer = null;
     this.toastTimer = null;
     this.portalFlashTimer = null;
+    this.hurtFlashTimer = null;
     this.inventoryOpen = false;
     this.coopOpen = false;
+    this.craftingOpen = false;
     this.inventoryTab = 'blocks';
 
     this._build();
@@ -68,6 +81,12 @@ export class HUD {
     this.portalOverlay.id = 'portal-overlay';
     this.portalOverlay.setAttribute('aria-hidden', 'true');
     this.container.appendChild(this.portalOverlay);
+
+    // Overlay merah singkat saat menerima damage jatuh di mode Survival
+    this.hurtOverlay = document.createElement('div');
+    this.hurtOverlay.id = 'hurt-overlay';
+    this.hurtOverlay.setAttribute('aria-hidden', 'true');
+    this.container.appendChild(this.hurtOverlay);
 
     // Crosshair tipis di tengah layar
     const crosshair = document.createElement('div');
@@ -99,7 +118,7 @@ export class HUD {
     this.infoBar = document.createElement('div');
     this.infoBar.id = 'controls-hint';
     this.infoBar.innerHTML = `
-      <span class="hint-text"><b>WASD</b> Gerak &nbsp;·&nbsp; <b>Spasi</b> Lompat &nbsp;·&nbsp; <b>F</b> Terbang &nbsp;·&nbsp; <b>E</b> Blok &nbsp;·&nbsp; <b>M</b> Peta &nbsp;·&nbsp; <b>R</b> Cuaca &nbsp;·&nbsp; <b>Ctrl+Z</b> Undo</span>
+      <span class="hint-text"><b>WASD</b> Gerak &nbsp;·&nbsp; <b>Spasi</b> Lompat &nbsp;·&nbsp; <b>E</b> Blok &nbsp;·&nbsp; <b>C</b> Craft &nbsp;·&nbsp; <b>F</b> Terbang &nbsp;·&nbsp; <b>M</b> Peta &nbsp;·&nbsp; <b>R</b> Cuaca</span>
     `;
 
     this.lockBtn = document.createElement('button');
@@ -121,6 +140,11 @@ export class HUD {
     this.topActions = document.createElement('div');
     this.topActions.id = 'top-actions';
     stopEvents(this.topActions);
+
+    this.modeBtn = this._makeActionBtn('mode-btn', '✨ Kreatif', () => {
+      if (this.onToggleMode) this.onToggleMode();
+    });
+    this.modeBtn.title = 'Ganti Mode Kreatif / Survival';
 
     this.timeBtn = this._makeActionBtn('time-btn', '☀️ Siang', () => {
       if (this.onCycleTime) this.onCycleTime();
@@ -188,6 +212,7 @@ export class HUD {
     });
     this.fullscreenBtn.title = 'Layar Penuh & Landscape HP';
 
+    this.topActions.appendChild(this.modeBtn);
     this.topActions.appendChild(this.timeBtn);
     this.topActions.appendChild(this.weatherBtn);
     this.topActions.appendChild(this.undoBtn);
@@ -218,6 +243,11 @@ export class HUD {
     this.blueprintBanner.id = 'blueprint-banner';
     hotbarWrap.appendChild(this.blueprintBanner);
 
+    this.healthBar = document.createElement('div');
+    this.healthBar.id = 'health-bar';
+    this.healthBar.setAttribute('aria-label', 'Darah Pemain');
+    hotbarWrap.appendChild(this.healthBar);
+
     this.blockLabel = document.createElement('div');
     this.blockLabel.id = 'selected-block-label';
     hotbarWrap.appendChild(this.blockLabel);
@@ -247,8 +277,13 @@ export class HUD {
       img.className = 'slot-icon';
       img.draggable = false;
 
+      const countBadge = document.createElement('span');
+      countBadge.className = 'slot-count';
+      countBadge.textContent = '';
+
       btn.appendChild(num);
       btn.appendChild(img);
+      btn.appendChild(countBadge);
 
       stopEvents(btn);
       btn.addEventListener('click', (e) => {
@@ -259,6 +294,7 @@ export class HUD {
 
       this.slotButtons.push(btn);
       this.slotIcons.push(img);
+      this.slotCounts.push(countBadge);
       hotbar.appendChild(btn);
     }
 
@@ -278,10 +314,12 @@ export class HUD {
     hotbarWrap.appendChild(hotbarRow);
     this.container.appendChild(hotbarWrap);
 
-    // Modal Inventaris Kreatif (17 blok + 5 cetak biru)
+    // Modal Inventaris Kreatif (21 blok + 5 cetak biru)
     this._buildInventoryModal();
     // Modal Co-op Lokal
     this._buildCoopModal();
+    // Modal Meja Crafting 3x3
+    this._buildCraftingModal();
 
     this.setHotbarBlocks(this.hotbarBlocks);
     this.setSelectedIndex(0);
@@ -550,6 +588,212 @@ export class HUD {
     this.container.appendChild(this.coopModal);
   }
 
+  _buildCraftingModal() {
+    this.craftingModal = document.createElement('div');
+    this.craftingModal.id = 'crafting-modal';
+    this.craftingModal.setAttribute('aria-hidden', 'true');
+    stopEvents(this.craftingModal);
+    this.craftingModal.addEventListener('click', (e) => {
+      if (e.target === this.craftingModal) {
+        if (this.onToggleCrafting) this.onToggleCrafting(false);
+        else this.closeCrafting();
+      }
+    });
+
+    const card = document.createElement('div');
+    card.id = 'crafting-card';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+
+    const header = document.createElement('div');
+    header.id = 'crafting-header';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'craft-title-wrap';
+    const title = document.createElement('div');
+    title.id = 'crafting-title';
+    title.textContent = 'Meja Crafting (3×3)';
+    this.craftModeBadge = document.createElement('span');
+    this.craftModeBadge.id = 'craft-mode-badge';
+    this.craftModeBadge.textContent = 'Kreatif: Bebas';
+    titleWrap.appendChild(title);
+    titleWrap.appendChild(this.craftModeBadge);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.id = 'crafting-close-btn';
+    closeBtn.type = 'button';
+    closeBtn.textContent = '✕';
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.onToggleCrafting) this.onToggleCrafting(false);
+      else this.closeCrafting();
+    });
+    header.appendChild(titleWrap);
+    header.appendChild(closeBtn);
+    card.appendChild(header);
+
+    const body = document.createElement('div');
+    body.id = 'craft-body';
+
+    // Area Grid 3x3 + Hasil
+    const station = document.createElement('div');
+    station.id = 'craft-station';
+
+    const gridRow = document.createElement('div');
+    gridRow.id = 'craft-row';
+
+    this.craftGridEl = document.createElement('div');
+    this.craftGridEl.id = 'craft-grid';
+    this.craftCellEls = [];
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'craft-cell';
+      cell.title = 'Klik untuk ganti bahan (Shift+klik hapus)';
+      cell.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (e.shiftKey) {
+          this.craftGrid[i] = 0;
+        } else {
+          const cur = this.craftGrid[i];
+          const cycle = [0, ...ALL_CREATIVE_BLOCKS];
+          const nextIdx = (cycle.indexOf(cur) + 1) % cycle.length;
+          this.craftGrid[i] = cycle[nextIdx];
+        }
+        this._refreshCraftingUI();
+      });
+      this.craftCellEls.push(cell);
+      this.craftGridEl.appendChild(cell);
+    }
+
+    const arrow = document.createElement('div');
+    arrow.className = 'craft-arrow';
+    arrow.textContent = '→';
+
+    this.craftResultEl = document.createElement('div');
+    this.craftResultEl.id = 'craft-result';
+    this.craftResultEl.innerHTML = '<span class="craft-empty">?</span>';
+
+    gridRow.appendChild(this.craftGridEl);
+    gridRow.appendChild(arrow);
+    gridRow.appendChild(this.craftResultEl);
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'craft-actions';
+
+    this.craftConfirmBtn = document.createElement('button');
+    this.craftConfirmBtn.id = 'craft-confirm-btn';
+    this.craftConfirmBtn.type = 'button';
+    this.craftConfirmBtn.className = 'hud-btn active';
+    this.craftConfirmBtn.textContent = 'Buat!';
+    this.craftConfirmBtn.disabled = true;
+    this.craftConfirmBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.activeRecipe && this.onCraftRecipe) {
+        this.onCraftRecipe(this.activeRecipe);
+      }
+    });
+
+    const clearBtn = document.createElement('button');
+    clearBtn.id = 'craft-clear-btn';
+    clearBtn.type = 'button';
+    clearBtn.className = 'hud-btn';
+    clearBtn.textContent = 'Bersihkan';
+    clearBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.craftGrid.fill(0);
+      this._refreshCraftingUI();
+    });
+
+    btnRow.appendChild(this.craftConfirmBtn);
+    btnRow.appendChild(clearBtn);
+
+    station.appendChild(gridRow);
+    station.appendChild(btnRow);
+
+    // Buku Resep (12 resep)
+    const recipesWrap = document.createElement('div');
+    recipesWrap.id = 'craft-recipes-wrap';
+    const recLabel = document.createElement('div');
+    recLabel.className = 'craft-subhead';
+    recLabel.textContent = `Buku Resep (${CRAFTING_RECIPES.length}) — klik untuk isi grid`;
+    recipesWrap.appendChild(recLabel);
+
+    const recGrid = document.createElement('div');
+    recGrid.id = 'craft-recipes';
+    CRAFTING_RECIPES.forEach((rec) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'recipe-card';
+      btn.dataset.recipe = rec.id;
+
+      const img = document.createElement('img');
+      img.src = createBlockIconDataURL(rec.resultId);
+      img.alt = rec.name;
+      img.className = 'recipe-icon';
+      img.draggable = false;
+
+      const txt = document.createElement('div');
+      txt.className = 'recipe-txt';
+      txt.innerHTML = `<div class="recipe-name">${rec.name} ×${rec.resultCount}</div>`;
+
+      btn.appendChild(img);
+      btn.appendChild(txt);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.craftGrid = [...rec.pattern];
+        this._refreshCraftingUI();
+      });
+      recGrid.appendChild(btn);
+    });
+    recipesWrap.appendChild(recGrid);
+
+    body.appendChild(station);
+    body.appendChild(recipesWrap);
+    card.appendChild(body);
+    this.craftingModal.appendChild(card);
+    this.container.appendChild(this.craftingModal);
+    this._refreshCraftingUI();
+  }
+
+  _canAffordRecipe(rec) {
+    if (this.gameMode !== 'survival') return true;
+    for (const [idStr, need] of Object.entries(rec.ingredients)) {
+      const have = this.survivalBag[idStr] || 0;
+      if (have < need) return false;
+    }
+    return true;
+  }
+
+  _refreshCraftingUI() {
+    if (!this.craftCellEls) return;
+    for (let i = 0; i < 9; i++) {
+      const id = this.craftGrid[i];
+      const cell = this.craftCellEls[i];
+      if (id) {
+        const def = getBlockDef(id);
+        cell.innerHTML = `<img class="craft-cell-icon" src="${createBlockIconDataURL(id)}" alt="${def.name}" draggable="false" />`;
+      } else {
+        cell.innerHTML = '';
+      }
+    }
+
+    const matched = matchCraftingGrid(this.craftGrid);
+    this.activeRecipe = matched;
+
+    if (matched) {
+      const canAfford = this._canAffordRecipe(matched);
+      this.craftResultEl.innerHTML = `<img class="craft-res-icon" src="${createBlockIconDataURL(matched.resultId)}" alt="${matched.name}" draggable="false" /><span class="craft-res-qty">${matched.name} ×${matched.resultCount}</span>`;
+      this.craftConfirmBtn.disabled = !canAfford;
+      this.craftConfirmBtn.classList.toggle('disabled', !canAfford);
+      this.craftConfirmBtn.textContent = canAfford ? 'Buat!' : 'Bahan Kurang';
+    } else {
+      this.craftResultEl.innerHTML = '<span class="craft-empty">?</span>';
+      this.craftConfirmBtn.disabled = true;
+      this.craftConfirmBtn.classList.add('disabled');
+      this.craftConfirmBtn.textContent = 'Buat!';
+    }
+  }
+
   _makeActionBtn(id, label, onClick) {
     const btn = document.createElement('button');
     btn.id = id;
@@ -736,6 +980,83 @@ export class HUD {
     this.portalFlashTimer = setTimeout(() => {
       this.portalOverlay.classList.remove('active');
     }, 380);
+  }
+
+  flashHurt() {
+    this.hurtOverlay.classList.add('active');
+    clearTimeout(this.hurtFlashTimer);
+    this.hurtFlashTimer = setTimeout(() => {
+      this.hurtOverlay.classList.remove('active');
+    }, 260);
+  }
+
+  setGameMode(mode, bag = {}) {
+    this.gameMode = mode === 'survival' ? 'survival' : 'creative';
+    this.survivalBag = bag || {};
+    const isSurv = this.gameMode === 'survival';
+    this.modeBtn.textContent = isSurv ? '⚔️ Survival' : '✨ Kreatif';
+    this.modeBtn.classList.toggle('survival', isSurv);
+    this.healthBar.classList.toggle('visible', isSurv);
+    if (this.craftModeBadge) {
+      this.craftModeBadge.textContent = isSurv ? 'Survival: Pakai Bahan' : 'Kreatif: Bebas';
+    }
+    this.updateSlotCounts(this.survivalBag);
+    this._refreshCraftingUI();
+  }
+
+  setHealth(hp) {
+    this.health = Math.max(0, Math.min(10, hp));
+    let html = '';
+    for (let i = 0; i < 5; i++) {
+      const rem = this.health - i * 2;
+      if (rem >= 2) html += '<span class="heart full">❤️</span>';
+      else if (rem === 1) html += '<span class="heart half">💔</span>';
+      else html += '<span class="heart empty">🖤</span>';
+    }
+    this.healthBar.innerHTML = html;
+  }
+
+  updateSlotCounts(bag = {}) {
+    this.survivalBag = bag || {};
+    const isSurv = this.gameMode === 'survival';
+    this.slotCounts.forEach((badge, idx) => {
+      if (!isSurv) {
+        badge.classList.remove('visible');
+        badge.textContent = '';
+        return;
+      }
+      const id = this.hotbarBlocks[idx];
+      const count = this.survivalBag[id] || 0;
+      badge.textContent = String(count);
+      badge.classList.add('visible');
+      badge.classList.toggle('zero', count === 0);
+    });
+  }
+
+  isCraftingOpen() {
+    return this.craftingOpen;
+  }
+
+  openCrafting() {
+    this.closeInventory();
+    this.closeCoop();
+    this.craftingOpen = true;
+    this.craftingModal.classList.add('open');
+    this.craftingModal.setAttribute('aria-hidden', 'false');
+    this._refreshCraftingUI();
+  }
+
+  closeCrafting() {
+    this.craftingOpen = false;
+    this.craftingModal.classList.remove('open');
+    this.craftingModal.setAttribute('aria-hidden', 'true');
+  }
+
+  toggleCrafting(force) {
+    const next = typeof force === 'boolean' ? force : !this.craftingOpen;
+    if (next) this.openCrafting();
+    else this.closeCrafting();
+    return this.craftingOpen;
   }
 
   setCoopStatus({ connected, roomCode, playerCount }) {

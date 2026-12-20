@@ -202,6 +202,8 @@ export class World {
     if (
       prevId === BLOCK_IDS.LAMP ||
       blockId === BLOCK_IDS.LAMP ||
+      prevId === BLOCK_IDS.TORCH ||
+      blockId === BLOCK_IDS.TORCH ||
       prevId === BLOCK_IDS.PORTAL ||
       blockId === BLOCK_IDS.PORTAL
     ) {
@@ -220,15 +222,16 @@ export class World {
     let count = 0;
     const strideY = WORLD_SIZE_X * WORLD_SIZE_Z;
 
-    // Prioritaskan blok LAMP terlebih dulu
+    // Prioritaskan blok LAMP & TORCH terlebih dulu
     outerLamp: for (let y = 0; y < WORLD_HEIGHT; y++) {
       for (let z = 0; z < WORLD_SIZE_Z; z++) {
         for (let x = 0; x < WORLD_SIZE_X; x++) {
-          if (this.data[x + z * WORLD_SIZE_X + y * strideY] === BLOCK_IDS.LAMP) {
+          const bid = this.data[x + z * WORLD_SIZE_X + y * strideY];
+          if (bid === BLOCK_IDS.LAMP || bid === BLOCK_IDS.TORCH) {
             const light = this.lampLightPool[count];
-            light.color.setHex(0xffd280);
+            light.color.setHex(bid === BLOCK_IDS.TORCH ? 0xffb85c : 0xffd280);
             light.position.set(x + 0.5, y + 0.5, z + 0.5);
-            light.intensity = 2.8;
+            light.intensity = bid === BLOCK_IDS.TORCH ? 2.2 : 2.8;
             light.visible = true;
             count++;
             if (count >= MAX_LAMP_LIGHTS) break outerLamp;

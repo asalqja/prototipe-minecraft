@@ -291,6 +291,15 @@ export function generateTerrain(world, seed = 1337) {
     if (Math.hypot(lx - px, lz - pz) < 4) continue;
     if (placeLantern(world, lx, lz)) lampsPlaced++;
   }
+
+  // Tambahkan 1 Meja Crafting awal dekat area spawn agar langsung mudah ditemukan
+  const tableSpot = findDrySpawn(world, 34, 33);
+  const tx = Math.floor(tableSpot.x);
+  const tz = Math.floor(tableSpot.z);
+  const ty = getSurfaceHeight(world, tx, tz) + 1;
+  if (world.inBounds(tx, ty, tz) && world.getBlock(tx, ty, tz) === BLOCK_IDS.AIR) {
+    world.setBlockRaw(tx, ty, tz, BLOCK_IDS.CRAFTING_TABLE);
+  }
 }
 
 export function getSurfaceHeight(world, x, z) {

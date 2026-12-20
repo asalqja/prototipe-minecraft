@@ -151,6 +151,7 @@ function computeCornerAO(world, basePos, uAxis, vAxis, corner) {
 function bucketKeyForDef(blockDef) {
   if (blockDef.portal) return 'portal';
   if (blockDef.liquid) return 'water';
+  if (blockDef.emissive && blockDef.transparent) return 'portal'; // Obor menyala & transparan
   if (blockDef.emissive) return 'emissive';
   if (blockDef.transparent) return 'transparent';
   return 'opaque';

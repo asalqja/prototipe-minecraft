@@ -53,6 +53,12 @@ export function serializeWorldState(world, player, selectedSlotIndex = 0, extra 
   if (typeof extra.timeOfDay === 'number' && !Number.isNaN(extra.timeOfDay)) {
     payload.timeOfDay = Number((((extra.timeOfDay % 1) + 1) % 1).toFixed(5));
   }
+  if (extra.gameMode === 'survival' || extra.gameMode === 'creative') {
+    payload.gameMode = extra.gameMode;
+  }
+  if (extra.survivalBag && typeof extra.survivalBag === 'object') {
+    payload.survivalBag = extra.survivalBag;
+  }
 
   return JSON.stringify(payload);
 }
@@ -96,6 +102,11 @@ export function parseWorldState(jsonString) {
         typeof parsed.selectedSlotIndex === 'number' ? parsed.selectedSlotIndex : 0,
       hotbarBlocks,
       timeOfDay,
+      gameMode: parsed.gameMode === 'survival' ? 'survival' : 'creative',
+      survivalBag:
+        parsed.survivalBag && typeof parsed.survivalBag === 'object'
+          ? parsed.survivalBag
+          : null,
       savedAt: typeof parsed.savedAt === 'number' ? parsed.savedAt : null,
     };
   } catch {
